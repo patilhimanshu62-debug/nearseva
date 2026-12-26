@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NearSeva</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f5f7f6;color:#17211d}
+  header{background:#0f6b4f;color:#fff;padding:20px}
+  h1{margin:0;font-size:24px}
+  main{max-width:600px;margin:auto;padding:16px}
+  input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #bbb;border-radius:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  button{font-size:15px;padding:10px 14px;border-radius:8px;border:1px solid #0f6b4f;background:#fff;color:#0f6b4f}
+  button.on,.call{background:#0f6b4f;color:#fff}
+  .card{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px}
+  .card p{margin:4px 0 10px}
+</style>
+</head>
+<body>
+<header><h1>NearSeva</h1><div>Local help in Delhi (sample data)</div></header>
+<main>
+  <input id="area" placeholder="Search your area, e.g. Karol Bagh">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</main>
+<script>
+const services = ["All", "Home repair", "Tutor", "Domestic help"];
+const providers = [
+  {name:"Sample Electrician", service:"Home repair", area:"Karol Bagh", rating:4.5},
+  {name:"Sample Maths Tutor", service:"Tutor", area:"Mukherjee Nagar", rating:4.8},
+  {name:"Sample Cook", service:"Domestic help", area:"Rohini", rating:4.2}
+];
+let chosen = "All";
+const $ = id => document.getElementById(id);
+
+function show() {
+  $("chips").innerHTML = services.map(s =>
+    `<button class="${s === chosen ? "on" : ""}" data-s="${s}">${s}</button>`).join("");
+  const q = $("area").value.trim().toLowerCase();
+  const found = providers.filter(p =>
+    (chosen === "All" || p.service === chosen) && p.area.toLowerCase().includes(q));
+  $("list").innerHTML = found.map(p =>
+    `<div class="card"><b>${p.name}</b><p>${p.service} · ${p.area} · ★ ${p.rating}</p>
+     <button class="call">Call</button></div>`).join("") || "<p>No providers found.</p>";
+}
+
+$("chips").onclick = e => { if (e.target.dataset.s) { chosen = e.target.dataset.s; show(); } };
+$("list").onclick = e => { if (e.target.className === "call") alert("Sample only. Real calling comes later."); };
+$("area").oninput = show;
+show();
+</script>
+</body>
+</html>
