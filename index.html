@@ -9,46 +9,140 @@
   header{background:#0f6b4f;color:#fff;padding:20px}
   h1{margin:0;font-size:24px}
   main{max-width:600px;margin:auto;padding:16px}
-  input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #bbb;border-radius:8px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-  button{font-size:15px;padding:10px 14px;border-radius:8px;border:1px solid #0f6b4f;background:#fff;color:#0f6b4f}
-  button.on,.call{background:#0f6b4f;color:#fff}
+  input,select{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #bbb;border-radius:8px;margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  button,.call{font-size:15px;padding:10px 14px;border-radius:8px;border:1px solid #0f6b4f;background:#fff;color:#0f6b4f}
+  button.on,.call,.main{background:#0f6b4f;color:#fff}
+  .call{display:inline-block;text-decoration:none}
   .card{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px}
   .card p{margin:4px 0 10px}
+  label.agree{display:flex;gap:8px;margin-bottom:12px}
+  label.agree input{width:auto;margin:0}
 </style>
 </head>
 <body>
-<header><h1>NearSeva</h1><div>Local help in Delhi (sample data)</div></header>
+<header><h1>NearSeva</h1><div>Local help in Delhi (test version)</div></header>
 <main>
-  <input id="area" placeholder="Search your area, e.g. Karol Bagh">
+  <input id="area" placeholder="Search your area, e.g. Rohini">
   <div class="chips" id="chips"></div>
-  <div id="list"></div>
+  <div id="list">Loading...</div>
+
+  <div class="card">
+    <h2>Offer your service</h2>
+    <button id="login" class="main">Sign in with Google to register</button>
+    <form id="form" hidden>
+      <input id="name" placeholder="Your name" maxlength="50" required>
+      <select id="service" required>
+        <option value="">Choose your service</option>
+        <option>Home repair</option><option>Tutor</option><option>Domestic help</option><option>Other</option>
+      </select>
+      <input id="where" placeholder="Your area" maxlength="50" required>
+      <input id="phone" type="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" maxlength="10" required>
+      <label class="agree"><input type="checkbox" required> I agree that my name, service, area and mobile number will be visible to everyone.</label>
+      <button class="main">Save my profile</button>
+      <button type="button" id="remove">Delete my profile</button>
+      <button type="button" id="logout">Sign out</button>
+    </form>
+    <p id="msg"></p>
+  </div>
 </main>
-<script>
-const services = ["All", "Home repair", "Tutor", "Domestic help"];
-const providers = [
-  {name:"Sample Electrician", service:"Home repair", area:"Karol Bagh", rating:4.5},
-  {name:"Sample Maths Tutor", service:"Tutor", area:"Mukherjee Nagar", rating:4.8},
-  {name:"Sample Cook", service:"Domestic help", area:"Rohini", rating:4.2}
-];
-let chosen = "All";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyAqe-a5EabxUw9QkP_7RNcdeH50SdDbOTE",
+  authDomain: "nearseva-a0071.firebaseapp.com",
+  projectId: "nearseva-a0071",
+  storageBucket: "nearseva-a0071.firebasestorage.app",
+  messagingSenderId: "583794470656",
+  appId: "1:583794470656:web:8b6e7152f40a867392cde5"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
 const $ = id => document.getElementById(id);
+const services = ["All", "Home repair", "Tutor", "Domestic help", "Other"];
+let providers = [], chosen = "All";
+
+// textContent keeps typed text from running as code
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text || "";
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
 
 function show() {
-  $("chips").innerHTML = services.map(s =>
-    `<button class="${s === chosen ? "on" : ""}" data-s="${s}">${s}</button>`).join("");
+  $("chips").replaceChildren();
+  services.forEach(s => {
+    add($("chips"), "button", s, s === chosen ? "on" : "").onclick = () => { chosen = s; show(); };
+  });
   const q = $("area").value.trim().toLowerCase();
   const found = providers.filter(p =>
     (chosen === "All" || p.service === chosen) && p.area.toLowerCase().includes(q));
-  $("list").innerHTML = found.map(p =>
-    `<div class="card"><b>${p.name}</b><p>${p.service} · ${p.area} · ★ ${p.rating}</p>
-     <button class="call">Call</button></div>`).join("") || "<p>No providers found.</p>";
+  $("list").replaceChildren();
+  found.forEach(p => {
+    const card = add($("list"), "div", "", "card");
+    add(card, "b", p.name);
+    add(card, "p", `${p.service} · ${p.area}`);
+    add(card, "a", "Call", "call").href = "tel:+91" + p.phone;
+  });
+  if (!found.length) add($("list"), "p", "No providers found yet.");
 }
 
-$("chips").onclick = e => { if (e.target.dataset.s) { chosen = e.target.dataset.s; show(); } };
-$("list").onclick = e => { if (e.target.className === "call") alert("Sample only. Real calling comes later."); };
+async function load() {
+  try {
+    const snap = await getDocs(collection(db, "providers"));
+    providers = snap.docs.map(d => d.data());
+    show();
+  } catch (e) { $("list").textContent = "Could not load: " + e.code; }
+}
+
+const say = t => $("msg").textContent = t;
+
+$("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
+  .catch(e => say("Sign-in failed: " + e.code));
+$("logout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  $("login").hidden = !!user;
+  $("form").hidden = !user;
+  $("form").reset();
+  say("");
+  if (!user) return;
+  try {
+    const mine = await getDoc(doc(db, "providers", user.uid));
+    if (mine.exists()) {
+      const p = mine.data();
+      $("name").value = p.name; $("service").value = p.service;
+      $("where").value = p.area; $("phone").value = p.phone;
+    }
+  } catch (e) { say("Could not load your profile: " + e.code); }
+});
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await setDoc(doc(db, "providers", auth.currentUser.uid), {
+      name: $("name").value.trim(), service: $("service").value,
+      area: $("where").value.trim(), phone: $("phone").value
+    });
+    say("Saved."); load();
+  } catch (err) { say("Could not save: " + err.code); }
+};
+
+$("remove").onclick = async () => {
+  if (!confirm("Delete your profile?")) return;
+  try {
+    await deleteDoc(doc(db, "providers", auth.currentUser.uid));
+    $("form").reset(); say("Deleted."); load();
+  } catch (err) { say("Could not delete: " + err.code); }
+};
+
 $("area").oninput = show;
-show();
+load();
 </script>
 </body>
 </html>
