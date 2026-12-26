@@ -49,7 +49,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyAqe-a5EabxUw9QkP_7RNcdeH50SdDbOTE",
@@ -94,7 +94,7 @@ function show() {
 
 async function load() {
   try {
-    const snap = await getDocs(collection(db, "providers"));
+    const snap = await getDocs(query(collection(db, "providers"), where("approved", "==", true)));
     providers = snap.docs.map(d => d.data());
     show();
   } catch (e) { $("list").textContent = "Could not load: " + e.code; }
@@ -118,6 +118,7 @@ onAuthStateChanged(auth, async user => {
       const p = mine.data();
       $("name").value = p.name; $("service").value = p.service;
       $("where").value = p.area; $("phone").value = p.phone;
+      say(p.approved ? "Your profile is live." : "Waiting for approval.");
     }
   } catch (e) { say("Could not load your profile: " + e.code); }
 });
@@ -127,9 +128,9 @@ $("form").onsubmit = async e => {
   try {
     await setDoc(doc(db, "providers", auth.currentUser.uid), {
       name: $("name").value.trim(), service: $("service").value,
-      area: $("where").value.trim(), phone: $("phone").value
+      area: $("where").value.trim(), phone: $("phone").value, approved: false
     });
-    say("Saved."); load();
+    say("Saved. It will show after approval."); load();
   } catch (err) { say("Could not save: " + err.code); }
 };
 
