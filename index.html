@@ -10,7 +10,11 @@
   h1{margin:0;font-size:24px}
   main{max-width:600px;margin:auto;padding:16px}
   input,select{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #bbb;border-radius:8px;margin-bottom:10px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:12px}
+  .chips button{font-size:16px;min-height:88px}
+  .chips button::before,[data-icon]::before{content:attr(data-icon);display:block;font-size:38px}
+  .card{font-size:18px}
+  .card button,.call{font-size:18px;min-height:48px;margin:0 8px 8px 0}
   button,.call{font-size:15px;padding:10px 14px;border-radius:8px;border:1px solid #0f6b4f;background:#fff;color:#0f6b4f}
   button.on,.call,.main{background:#0f6b4f;color:#fff}
   .call{display:inline-block;text-decoration:none}
@@ -23,12 +27,12 @@
 </style>
 </head>
 <body>
-<header><button id="lang" style="float:right">हिंदी</button><h1>NearSeva</h1><div data-t="Local help in Delhi (test version)">Local help in Delhi (test version)</div></header>
+<header><button id="lang" style="float:right">हिंदी</button><h1>NearSeva</h1><b data-t="Welfare of all">Welfare of all</b><div data-t="Local help in Delhi (test version)">Local help in Delhi (test version)</div></header>
 <main>
   <section id="home">
     <h2 data-t="How can we help?">How can we help?</h2>
-    <button class="big main" data-go="consumer" data-t="I need a service">I need a service</button>
-    <button class="big" data-go="provider" data-t="I offer a service">I offer a service</button>
+    <button class="big main" data-go="consumer" data-icon="🙋" data-t="I need a service">I need a service</button>
+    <button class="big" data-go="provider" data-icon="🧑‍🔧" data-t="I offer a service">I offer a service</button>
   </section>
   <p><button id="back" data-go="home" hidden>&larr; <span data-t="Change role">Change role</span></button></p>
 
@@ -47,7 +51,7 @@
       <input id="name" placeholder="Your name" maxlength="50" required>
       <select id="service" required>
         <option value="" data-t="Choose your service">Choose your service</option>
-        <option value="Home repair" data-t="Home repair">Home repair</option><option value="Tutor" data-t="Tutor">Tutor</option><option value="Domestic help" data-t="Domestic help">Domestic help</option><option value="Other" data-t="Other">Other</option>
+        <option value="Maid" data-t="Maid">Maid</option><option value="Cook" data-t="Cook">Cook</option><option value="Plumber" data-t="Plumber">Plumber</option><option value="Electrician" data-t="Electrician">Electrician</option><option value="Carpenter" data-t="Carpenter">Carpenter</option><option value="Painter" data-t="Painter">Painter</option><option value="Driver" data-t="Driver">Driver</option><option value="Tutor" data-t="Tutor">Tutor</option><option value="Other" data-t="Other">Other</option>
       </select>
       <input id="where" placeholder="Your area" maxlength="50" required>
       <input id="phone" type="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" maxlength="10" required>
@@ -77,11 +81,12 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-const services = ["All", "Home repair", "Tutor", "Domestic help", "Other"];
+const services = ["All", "Maid", "Cook", "Plumber", "Electrician", "Carpenter", "Painter", "Driver", "Tutor", "Other"];
+const ICON = {"All": "🔎", "Maid": "🧹", "Cook": "🍳", "Plumber": "🚰", "Electrician": "💡", "Carpenter": "🪚", "Painter": "🖌️", "Driver": "🚗", "Tutor": "📚", "Other": "➕"};
 let providers = [], chosen = "All";
-const HI = {"Local help in Delhi (test version)": "दिल्ली में आस-पास की मदद (परीक्षण संस्करण)", "How can we help?": "हम कैसे मदद करें?", "I need a service": "मुझे सेवा चाहिए", "I offer a service": "मैं सेवा देता/देती हूँ", "Change role": "भूमिका बदलें", "Search your area, e.g. Rohini": "अपना इलाका खोजें, जैसे Rohini", "All": "सभी", "Home repair": "घर की मरम्मत", "Tutor": "ट्यूटर", "Domestic help": "घरेलू सहायक", "Other": "अन्य", "Loading...": "लोड हो रहा है...", "Call": "कॉल करें", "No providers found yet.": "अभी कोई सेवा देने वाला नहीं मिला।", "Offer your service": "अपनी सेवा जोड़ें", "Sign in with Google to register": "पंजीकरण के लिए Google से साइन इन करें", "Your name": "आपका नाम", "Choose your service": "अपनी सेवा चुनें", "Your area": "आपका इलाका", "10-digit mobile number": "10 अंकों का मोबाइल नंबर", "I agree that my name, service, area and mobile number will be visible to everyone.": "मैं सहमत हूँ कि मेरा नाम, सेवा, इलाका और मोबाइल नंबर सभी को दिखेगा।", "Save my profile": "प्रोफ़ाइल सेव करें", "Delete my profile": "प्रोफ़ाइल हटाएँ", "Sign out": "साइन आउट", "Privacy Policy": "गोपनीयता नीति", "Your profile is live.": "आपकी प्रोफ़ाइल दिख रही है।", "Waiting for approval.": "मंज़ूरी का इंतज़ार है।", "Saved. It will show after approval.": "सेव हो गया। मंज़ूरी के बाद दिखेगा।", "Deleted.": "हटा दिया गया।", "Delete your profile?": "क्या प्रोफ़ाइल हटानी है?", "Could not load": "लोड नहीं हो सका", "Sign-in failed": "साइन इन नहीं हो सका", "Could not load your profile": "आपकी प्रोफ़ाइल लोड नहीं हो सकी", "Could not save": "सेव नहीं हो सका", "Could not delete": "हटाया नहीं जा सका"};
-let lang = "en";
-try { lang = localStorage.getItem("lang") || "en"; } catch (e) {}
+const HI = {"Local help in Delhi (test version)": "दिल्ली में आस-पास की मदद (परीक्षण संस्करण)", "How can we help?": "हम कैसे मदद करें?", "I need a service": "मुझे सेवा चाहिए", "I offer a service": "मैं सेवा देता/देती हूँ", "Change role": "भूमिका बदलें", "Search your area, e.g. Rohini": "अपना इलाका खोजें, जैसे Rohini", "All": "सभी", "Tutor": "ट्यूटर", "Other": "अन्य", "Loading...": "लोड हो रहा है...", "Call": "कॉल करें", "No providers found yet.": "अभी कोई सेवा देने वाला नहीं मिला।", "Offer your service": "अपनी सेवा जोड़ें", "Sign in with Google to register": "पंजीकरण के लिए Google से साइन इन करें", "Your name": "आपका नाम", "Choose your service": "अपनी सेवा चुनें", "Your area": "आपका इलाका", "10-digit mobile number": "10 अंकों का मोबाइल नंबर", "I agree that my name, service, area and mobile number will be visible to everyone.": "मैं सहमत हूँ कि मेरा नाम, सेवा, इलाका और मोबाइल नंबर सभी को दिखेगा।", "Save my profile": "प्रोफ़ाइल सेव करें", "Delete my profile": "प्रोफ़ाइल हटाएँ", "Sign out": "साइन आउट", "Privacy Policy": "गोपनीयता नीति", "Your profile is live.": "आपकी प्रोफ़ाइल दिख रही है।", "Waiting for approval.": "मंज़ूरी का इंतज़ार है।", "Saved. It will show after approval.": "सेव हो गया। मंज़ूरी के बाद दिखेगा।", "Deleted.": "हटा दिया गया।", "Delete your profile?": "क्या प्रोफ़ाइल हटानी है?", "Could not load": "लोड नहीं हो सका", "Sign-in failed": "साइन इन नहीं हो सका", "Could not load your profile": "आपकी प्रोफ़ाइल लोड नहीं हो सकी", "Could not save": "सेव नहीं हो सका", "Could not delete": "हटाया नहीं जा सका", "Maid": "कामवाली", "Cook": "रसोइया", "Plumber": "प्लंबर", "Electrician": "बिजली मिस्त्री", "Carpenter": "बढ़ई", "Painter": "पेंटर", "Driver": "ड्राइवर", "Welfare of all": "सबका कल्याण", "Listen": "सुनें"};
+let lang = "hi";
+try { lang = localStorage.getItem("lang") || "hi"; } catch (e) {}
 const t = k => lang === "hi" ? HI[k] || k : k;
 
 // textContent keeps typed text from running as code
@@ -93,10 +98,21 @@ function add(parent, tag, text, cls) {
   return el;
 }
 
+// reads words aloud with the phone's own voice, if it has one
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "hi" ? "hi-IN" : "en-IN";
+  speechSynthesis.speak(u);
+}
+
 function show() {
   $("chips").replaceChildren();
   services.forEach(s => {
-    add($("chips"), "button", t(s), s === chosen ? "on" : "").onclick = () => { chosen = s; show(); };
+    const tile = add($("chips"), "button", t(s), s === chosen ? "on" : "");
+    tile.dataset.icon = ICON[s];
+    tile.onclick = () => { chosen = s; speak(t(s)); show(); };
   });
   const q = $("area").value.trim().toLowerCase();
   const found = providers.filter(p =>
@@ -104,9 +120,10 @@ function show() {
   $("list").replaceChildren();
   found.forEach(p => {
     const card = add($("list"), "div", "", "card");
-    add(card, "b", p.name);
+    add(card, "b", `${ICON[p.service] || "➕"} ${p.name}`);
     add(card, "p", `${t(p.service)} · ${p.area}`);
-    add(card, "a", t("Call"), "call").href = "tel:+91" + p.phone;
+    add(card, "a", "📞 " + t("Call"), "call").href = "tel:+91" + p.phone;
+    add(card, "button", "🔊 " + t("Listen")).onclick = () => speak(`${p.name}, ${t(p.service)}, ${p.area}`);
   });
   if (!found.length) add($("list"), "p", t("No providers found yet."));
 }
@@ -187,7 +204,7 @@ function route() {
   $("back").hidden = v === "home";
   if (v === "consumer") load();
 }
-document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => location.hash = b.dataset.go);
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { speak(b.textContent); location.hash = b.dataset.go; });
 window.onhashchange = route;
 route();
 </script>
