@@ -27,11 +27,23 @@
   .red{border-color:#b3261e;color:#b3261e}
   .sos{display:block;text-align:center;background:#b3261e;color:#fff;padding:14px;border-radius:8px;text-decoration:none;font-size:18px;margin:12px 0}
   .face{font-size:30px}
+  /* tricolour: saffron, white, green, with navy text */
+  body{background:#fff;color:#0b1f4d}
+  header{background:linear-gradient(#ff9933 0 33%,#fff 33% 67%,#138808 67%);color:#000080;padding:0}
+  header .top{padding:14px 20px;background:#fff;margin:0;border-top:14px solid #ff9933;border-bottom:14px solid #138808}
+  button,.call{border-color:#0f6d06;color:#0f6d06}
+  button.on,.call,.main{background:#0f6d06;color:#fff}
+  .big.main{background:#ff9933;border-color:#ff9933;color:#000}
+  .card{border:1px solid #ddd;border-top:5px solid #ff9933}
+  .red{border-color:#b3261e;color:#b3261e}
+  .pledge{text-align:center;color:#000080;font-weight:bold}
+  .note{text-align:center;font-size:13px}
 </style>
 </head>
 <body>
-<header><button id="lang" style="float:right">हिंदी</button><h1>NearSeva</h1><b data-t="Welfare of all">Welfare of all</b><div data-t="Local help in Delhi (test version)">Local help in Delhi (test version)</div></header>
+<header><div class="top"><button id="lang" style="float:right">हिंदी</button><h1>NearSeva</h1><b data-t="Welfare of all">Welfare of all</b><div data-t="Local help in Delhi (test version)">Local help in Delhi (test version)</div></div></header>
 <main>
+  <p class="pledge">🇮🇳 <span data-t="Honour every worker. Build a stronger India.">Honour every worker. Build a stronger India.</span></p>
   <p><b data-t="Call directly. No commission.">Call directly. No commission.</b></p>
   <section id="home">
     <h2 data-t="How can we help?">How can we help?</h2>
@@ -80,6 +92,8 @@
   </section>
 
   <a class="sos" href="tel:112">🚨 <span data-t="Emergency: call 112">Emergency: call 112</span></a>
+  <p class="pledge" data-t="Jai Hind">Jai Hind</p>
+  <p class="note" data-t="Not a government app.">Not a government app.</p>
   <p><a href="privacy.html" data-t="Privacy Policy">Privacy Policy</a></p>
 </main>
 <script type="module">
@@ -101,7 +115,7 @@ const $ = id => document.getElementById(id);
 const ICON = {"All": "🔎", "Maid": "🧹", "Cook": "🍳", "Plumber": "🚰", "Electrician": "💡", "Carpenter": "🪚", "Painter": "🖌️", "Driver": "🚗", "Tutor": "📚", "Other": "➕"};
 const services = Object.keys(ICON);
 const FACES = { 3: "😊", 2: "😐", 1: "☹️" };
-const HI = {"Local help in Delhi (test version)": "दिल्ली में आस-पास की मदद (परीक्षण संस्करण)", "Welfare of all": "सबका कल्याण", "Call directly. No commission.": "सीधा कॉल, कोई कमीशन नहीं।", "How can we help?": "हम कैसे मदद करें?", "I need a service": "मुझे सेवा चाहिए", "I offer a service": "मैं सेवा देता/देती हूँ", "Change role": "भूमिका बदलें", "Sign in with Google": "Google से साइन इन करें", "Sign out": "साइन आउट", "Delete my data": "मेरा डेटा हटाएँ", "Your details": "आपकी जानकारी", "Your name": "आपका नाम", "Your area": "आपका इलाका", "10-digit mobile number": "10 अंकों का मोबाइल नंबर", "Save": "सेव करें", "Search your area, e.g. Rohini": "अपना इलाका खोजें, जैसे Rohini", "Offer your service": "अपनी सेवा जोड़ें", "Choose your service": "अपनी सेवा चुनें", "Save my profile": "प्रोफ़ाइल सेव करें", "Emergency: call 112": "आपात स्थिति: 112 पर कॉल करें", "Privacy Policy": "गोपनीयता नीति", "All": "सभी", "Maid": "कामवाली", "Cook": "रसोइया", "Plumber": "प्लंबर", "Electrician": "बिजली मिस्त्री", "Carpenter": "बढ़ई", "Painter": "पेंटर", "Driver": "ड्राइवर", "Tutor": "ट्यूटर", "Other": "अन्य", "Send request": "अनुरोध भेजें", "Listen": "सुनें", "Report": "शिकायत करें", "Call": "कॉल करें", "Cancel": "रद्द करें", "Accept": "स्वीकार करें", "Decline": "मना करें", "pending": "जवाब का इंतज़ार", "accepted": "स्वीकार हुआ", "declined": "मना किया गया", "My requests": "मेरे अनुरोध", "Requests for you": "आपके लिए अनुरोध", "Ratings": "रेटिंग", "Reply": "जवाब दें", "Write your reply": "अपना जवाब लिखें", "Phone checked": "फ़ोन जाँचा गया", "No providers found yet.": "अभी कोई सेवा देने वाला नहीं मिला।", "Your profile is live.": "आपकी प्रोफ़ाइल दिख रही है।", "Waiting for approval.": "मंज़ूरी का इंतज़ार है।", "Saved.": "सेव हो गया।", "Sent.": "अनुरोध भेज दिया।", "Reported.": "शिकायत दर्ज हो गई।", "Deleted.": "हटा दिया गया।", "Something went wrong": "कुछ गड़बड़ हुई", "First sign in.": "पहले साइन इन करें।", "First save your details.": "पहले अपनी जानकारी सेव करें।", "Report this person?": "क्या इनकी शिकायत करनी है?", "Delete all your data?": "क्या आपका सारा डेटा हटाना है?", "consentC": "मेरी उम्र 18 या ज़्यादा है। जिन्हें मैं अनुरोध भेजूँ, उन्हें मेरा नाम और इलाका दिखेगा। नंबर सिर्फ़ स्वीकार करने वाले को दिखेगा।", "consentP": "मेरी उम्र 18 या ज़्यादा है। मेरा नाम, सेवा और इलाका सबको दिखेगा। नंबर सिर्फ़ उन्हें दिखेगा जिनका अनुरोध मैं स्वीकार करूँ।"};
+const HI = {"Honour every worker. Build a stronger India.": "हर कामगार का सम्मान, मज़बूत भारत का निर्माण।", "Jai Hind": "जय हिन्द", "Not a government app.": "यह सरकारी ऐप नहीं है।", "Local help in Delhi (test version)": "दिल्ली में आस-पास की मदद (परीक्षण संस्करण)", "Welfare of all": "सबका कल्याण", "Call directly. No commission.": "सीधा कॉल, कोई कमीशन नहीं।", "How can we help?": "हम कैसे मदद करें?", "I need a service": "मुझे सेवा चाहिए", "I offer a service": "मैं सेवा देता/देती हूँ", "Change role": "भूमिका बदलें", "Sign in with Google": "Google से साइन इन करें", "Sign out": "साइन आउट", "Delete my data": "मेरा डेटा हटाएँ", "Your details": "आपकी जानकारी", "Your name": "आपका नाम", "Your area": "आपका इलाका", "10-digit mobile number": "10 अंकों का मोबाइल नंबर", "Save": "सेव करें", "Search your area, e.g. Rohini": "अपना इलाका खोजें, जैसे Rohini", "Offer your service": "अपनी सेवा जोड़ें", "Choose your service": "अपनी सेवा चुनें", "Save my profile": "प्रोफ़ाइल सेव करें", "Emergency: call 112": "आपात स्थिति: 112 पर कॉल करें", "Privacy Policy": "गोपनीयता नीति", "All": "सभी", "Maid": "कामवाली", "Cook": "रसोइया", "Plumber": "प्लंबर", "Electrician": "बिजली मिस्त्री", "Carpenter": "बढ़ई", "Painter": "पेंटर", "Driver": "ड्राइवर", "Tutor": "ट्यूटर", "Other": "अन्य", "Send request": "अनुरोध भेजें", "Listen": "सुनें", "Report": "शिकायत करें", "Call": "कॉल करें", "Cancel": "रद्द करें", "Accept": "स्वीकार करें", "Decline": "मना करें", "pending": "जवाब का इंतज़ार", "accepted": "स्वीकार हुआ", "declined": "मना किया गया", "My requests": "मेरे अनुरोध", "Requests for you": "आपके लिए अनुरोध", "Ratings": "रेटिंग", "Reply": "जवाब दें", "Write your reply": "अपना जवाब लिखें", "Phone checked": "फ़ोन जाँचा गया", "No providers found yet.": "अभी कोई सेवा देने वाला नहीं मिला।", "Your profile is live.": "आपकी प्रोफ़ाइल दिख रही है।", "Waiting for approval.": "मंज़ूरी का इंतज़ार है।", "Saved.": "सेव हो गया।", "Sent.": "अनुरोध भेज दिया।", "Reported.": "शिकायत दर्ज हो गई।", "Deleted.": "हटा दिया गया।", "Something went wrong": "कुछ गड़बड़ हुई", "First sign in.": "पहले साइन इन करें।", "First save your details.": "पहले अपनी जानकारी सेव करें।", "Report this person?": "क्या इनकी शिकायत करनी है?", "Delete all your data?": "क्या आपका सारा डेटा हटाना है?", "consentC": "मेरी उम्र 18 या ज़्यादा है। जिन्हें मैं अनुरोध भेजूँ, उन्हें मेरा नाम और इलाका दिखेगा। नंबर सिर्फ़ स्वीकार करने वाले को दिखेगा।", "consentP": "मेरी उम्र 18 या ज़्यादा है। मेरा नाम, सेवा और इलाका सबको दिखेगा। नंबर सिर्फ़ उन्हें दिखेगा जिनका अनुरोध मैं स्वीकार करूँ।"};
 const EN = {"consentC": "I am 18 or older. My name and area go to providers I request. My number is shown only to those who accept.", "consentP": "I am 18 or older. My name, service and area are public. My number is shown only to people whose request I accept."};
 let lang = "hi";
 try { lang = localStorage.getItem("lang") || "hi"; } catch (e) {}
