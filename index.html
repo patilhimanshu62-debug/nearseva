@@ -23,14 +23,14 @@
 </style>
 </head>
 <body>
-<header><h1>NearSeva</h1><div>Local help in Delhi (test version)</div></header>
+<header><button id="lang" style="float:right">हिंदी</button><h1>NearSeva</h1><div data-t="Local help in Delhi (test version)">Local help in Delhi (test version)</div></header>
 <main>
   <section id="home">
-    <h2>How can we help?</h2>
-    <button class="big main" data-go="consumer">I need a service</button>
-    <button class="big" data-go="provider">I offer a service</button>
+    <h2 data-t="How can we help?">How can we help?</h2>
+    <button class="big main" data-go="consumer" data-t="I need a service">I need a service</button>
+    <button class="big" data-go="provider" data-t="I offer a service">I offer a service</button>
   </section>
-  <p><button id="back" data-go="home" hidden>&larr; Change role</button></p>
+  <p><button id="back" data-go="home" hidden>&larr; <span data-t="Change role">Change role</span></button></p>
 
   <section id="consumer" hidden>
   <input id="area" placeholder="Search your area, e.g. Rohini">
@@ -41,25 +41,25 @@
   <section id="provider" hidden>
 
   <div class="card">
-    <h2>Offer your service</h2>
-    <button id="login" class="main">Sign in with Google to register</button>
+    <h2 data-t="Offer your service">Offer your service</h2>
+    <button id="login" class="main" data-t="Sign in with Google to register">Sign in with Google to register</button>
     <form id="form" hidden>
       <input id="name" placeholder="Your name" maxlength="50" required>
       <select id="service" required>
-        <option value="">Choose your service</option>
-        <option>Home repair</option><option>Tutor</option><option>Domestic help</option><option>Other</option>
+        <option value="" data-t="Choose your service">Choose your service</option>
+        <option value="Home repair" data-t="Home repair">Home repair</option><option value="Tutor" data-t="Tutor">Tutor</option><option value="Domestic help" data-t="Domestic help">Domestic help</option><option value="Other" data-t="Other">Other</option>
       </select>
       <input id="where" placeholder="Your area" maxlength="50" required>
       <input id="phone" type="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" maxlength="10" required>
-      <label class="agree"><input type="checkbox" required> I agree that my name, service, area and mobile number will be visible to everyone.</label>
-      <button class="main">Save my profile</button>
-      <button type="button" id="remove">Delete my profile</button>
-      <button type="button" id="logout">Sign out</button>
+      <label class="agree"><input type="checkbox" required> <span data-t="I agree that my name, service, area and mobile number will be visible to everyone.">I agree that my name, service, area and mobile number will be visible to everyone.</span></label>
+      <button class="main" data-t="Save my profile">Save my profile</button>
+      <button type="button" id="remove" data-t="Delete my profile">Delete my profile</button>
+      <button type="button" id="logout" data-t="Sign out">Sign out</button>
     </form>
     <p id="msg"></p>
   </div>
   </section>
-  <p><a href="privacy.html">Privacy Policy</a></p>
+  <p><a href="privacy.html" data-t="Privacy Policy">Privacy Policy</a></p>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -79,6 +79,10 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const services = ["All", "Home repair", "Tutor", "Domestic help", "Other"];
 let providers = [], chosen = "All";
+const HI = {"Local help in Delhi (test version)": "दिल्ली में आस-पास की मदद (परीक्षण संस्करण)", "How can we help?": "हम कैसे मदद करें?", "I need a service": "मुझे सेवा चाहिए", "I offer a service": "मैं सेवा देता/देती हूँ", "Change role": "भूमिका बदलें", "Search your area, e.g. Rohini": "अपना इलाका खोजें, जैसे Rohini", "All": "सभी", "Home repair": "घर की मरम्मत", "Tutor": "ट्यूटर", "Domestic help": "घरेलू सहायक", "Other": "अन्य", "Loading...": "लोड हो रहा है...", "Call": "कॉल करें", "No providers found yet.": "अभी कोई सेवा देने वाला नहीं मिला।", "Offer your service": "अपनी सेवा जोड़ें", "Sign in with Google to register": "पंजीकरण के लिए Google से साइन इन करें", "Your name": "आपका नाम", "Choose your service": "अपनी सेवा चुनें", "Your area": "आपका इलाका", "10-digit mobile number": "10 अंकों का मोबाइल नंबर", "I agree that my name, service, area and mobile number will be visible to everyone.": "मैं सहमत हूँ कि मेरा नाम, सेवा, इलाका और मोबाइल नंबर सभी को दिखेगा।", "Save my profile": "प्रोफ़ाइल सेव करें", "Delete my profile": "प्रोफ़ाइल हटाएँ", "Sign out": "साइन आउट", "Privacy Policy": "गोपनीयता नीति", "Your profile is live.": "आपकी प्रोफ़ाइल दिख रही है।", "Waiting for approval.": "मंज़ूरी का इंतज़ार है।", "Saved. It will show after approval.": "सेव हो गया। मंज़ूरी के बाद दिखेगा।", "Deleted.": "हटा दिया गया।", "Delete your profile?": "क्या प्रोफ़ाइल हटानी है?", "Could not load": "लोड नहीं हो सका", "Sign-in failed": "साइन इन नहीं हो सका", "Could not load your profile": "आपकी प्रोफ़ाइल लोड नहीं हो सकी", "Could not save": "सेव नहीं हो सका", "Could not delete": "हटाया नहीं जा सका"};
+let lang = "en";
+try { lang = localStorage.getItem("lang") || "en"; } catch (e) {}
+const t = k => lang === "hi" ? HI[k] || k : k;
 
 // textContent keeps typed text from running as code
 function add(parent, tag, text, cls) {
@@ -92,7 +96,7 @@ function add(parent, tag, text, cls) {
 function show() {
   $("chips").replaceChildren();
   services.forEach(s => {
-    add($("chips"), "button", s, s === chosen ? "on" : "").onclick = () => { chosen = s; show(); };
+    add($("chips"), "button", t(s), s === chosen ? "on" : "").onclick = () => { chosen = s; show(); };
   });
   const q = $("area").value.trim().toLowerCase();
   const found = providers.filter(p =>
@@ -101,10 +105,10 @@ function show() {
   found.forEach(p => {
     const card = add($("list"), "div", "", "card");
     add(card, "b", p.name);
-    add(card, "p", `${p.service} · ${p.area}`);
-    add(card, "a", "Call", "call").href = "tel:+91" + p.phone;
+    add(card, "p", `${t(p.service)} · ${p.area}`);
+    add(card, "a", t("Call"), "call").href = "tel:+91" + p.phone;
   });
-  if (!found.length) add($("list"), "p", "No providers found yet.");
+  if (!found.length) add($("list"), "p", t("No providers found yet."));
 }
 
 async function load() {
@@ -112,13 +116,14 @@ async function load() {
     const snap = await getDocs(query(collection(db, "providers"), where("approved", "==", true)));
     providers = snap.docs.map(d => d.data());
     show();
-  } catch (e) { $("list").textContent = "Could not load: " + e.code; }
+  } catch (e) { $("list").textContent = t("Could not load") + ": " + e.code; }
 }
 
-const say = t => $("msg").textContent = t;
+let note = ["", ""];
+const say = (k, code) => { note = [k, code]; $("msg").textContent = (k ? t(k) : "") + (code ? ": " + code : ""); };
 
 $("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
-  .catch(e => say("Sign-in failed: " + e.code));
+  .catch(e => say("Sign-in failed", e.code));
 $("logout").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, async user => {
@@ -135,7 +140,7 @@ onAuthStateChanged(auth, async user => {
       $("where").value = p.area; $("phone").value = p.phone;
       say(p.approved ? "Your profile is live." : "Waiting for approval.");
     }
-  } catch (e) { say("Could not load your profile: " + e.code); }
+  } catch (e) { say("Could not load your profile", e.code); }
 });
 
 $("form").onsubmit = async e => {
@@ -146,18 +151,34 @@ $("form").onsubmit = async e => {
       area: $("where").value.trim(), phone: $("phone").value, approved: false
     });
     say("Saved. It will show after approval."); load();
-  } catch (err) { say("Could not save: " + err.code); }
+  } catch (err) { say("Could not save", err.code); }
 };
 
 $("remove").onclick = async () => {
-  if (!confirm("Delete your profile?")) return;
+  if (!confirm(t("Delete your profile?"))) return;
   try {
     await deleteDoc(doc(db, "providers", auth.currentUser.uid));
     $("form").reset(); say("Deleted."); load();
-  } catch (err) { say("Could not delete: " + err.code); }
+  } catch (err) { say("Could not delete", err.code); }
 };
 
 $("area").oninput = show;
+
+function translate() {
+  document.documentElement.lang = lang;
+  $("lang").textContent = lang === "hi" ? "English" : "हिंदी";
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  [["area", "Search your area, e.g. Rohini"], ["name", "Your name"], ["where", "Your area"], ["phone", "10-digit mobile number"]]
+    .forEach(([id, k]) => $(id).placeholder = t(k));
+  say(...note);
+  show();
+}
+$("lang").onclick = () => {
+  lang = lang === "hi" ? "en" : "hi";
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  translate();
+};
+translate();
 
 // The part after # in the link picks the screen, so Back also works
 function route() {
