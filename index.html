@@ -24,11 +24,15 @@
   label.agree input{width:auto;margin:0}
   [hidden]{display:none!important}
   .big{display:block;width:100%;padding:22px;font-size:18px;margin-bottom:12px}
+  .red{border-color:#b3261e;color:#b3261e}
+  .sos{display:block;text-align:center;background:#b3261e;color:#fff;padding:14px;border-radius:8px;text-decoration:none;font-size:18px;margin:12px 0}
+  .face{font-size:30px}
 </style>
 </head>
 <body>
 <header><button id="lang" style="float:right">हिंदी</button><h1>NearSeva</h1><b data-t="Welfare of all">Welfare of all</b><div data-t="Local help in Delhi (test version)">Local help in Delhi (test version)</div></header>
 <main>
+  <p><b data-t="Call directly. No commission.">Call directly. No commission.</b></p>
   <section id="home">
     <h2 data-t="How can we help?">How can we help?</h2>
     <button class="big main" data-go="consumer" data-icon="🙋" data-t="I need a service">I need a service</button>
@@ -36,39 +40,52 @@
   </section>
   <p><button id="back" data-go="home" hidden>&larr; <span data-t="Change role">Change role</span></button></p>
 
+  <section id="account" hidden>
+    <div class="card">
+      <button id="login" class="main" data-t="Sign in with Google">Sign in with Google</button>
+      <button id="logout" hidden data-t="Sign out">Sign out</button>
+      <button id="wipe" class="red" hidden data-t="Delete my data">Delete my data</button>
+      <p id="msg"></p>
+    </div>
+  </section>
+
   <section id="consumer" hidden>
-  <input id="area" placeholder="Search your area, e.g. Rohini">
-  <div class="chips" id="chips"></div>
-  <div id="list">Loading...</div>
+    <form id="cform" class="card" hidden>
+      <h2 data-t="Your details">Your details</h2>
+      <input id="cname" maxlength="50" required data-p="Your name">
+      <input id="carea" maxlength="50" required data-p="Your area">
+      <input id="cphone" type="tel" pattern="[6-9][0-9]{9}" maxlength="10" required data-p="10-digit mobile number">
+      <label class="agree"><input type="checkbox" required> <span data-t="consentC">c</span></label>
+      <button class="main" data-t="Save">Save</button>
+    </form>
+    <div id="sent"></div>
+    <input id="area" data-p="Search your area, e.g. Rohini">
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
   </section>
 
   <section id="provider" hidden>
-
-  <div class="card">
-    <h2 data-t="Offer your service">Offer your service</h2>
-    <button id="login" class="main" data-t="Sign in with Google to register">Sign in with Google to register</button>
-    <form id="form" hidden>
-      <input id="name" placeholder="Your name" maxlength="50" required>
-      <select id="service" required>
-        <option value="" data-t="Choose your service">Choose your service</option>
-        <option value="Maid" data-t="Maid">Maid</option><option value="Cook" data-t="Cook">Cook</option><option value="Plumber" data-t="Plumber">Plumber</option><option value="Electrician" data-t="Electrician">Electrician</option><option value="Carpenter" data-t="Carpenter">Carpenter</option><option value="Painter" data-t="Painter">Painter</option><option value="Driver" data-t="Driver">Driver</option><option value="Tutor" data-t="Tutor">Tutor</option><option value="Other" data-t="Other">Other</option>
-      </select>
-      <input id="where" placeholder="Your area" maxlength="50" required>
-      <input id="phone" type="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" maxlength="10" required>
-      <label class="agree"><input type="checkbox" required> <span data-t="I agree that my name, service, area and mobile number will be visible to everyone.">I agree that my name, service, area and mobile number will be visible to everyone.</span></label>
+    <div id="got"></div>
+    <form id="form" class="card" hidden>
+      <h2 data-t="Offer your service">Offer your service</h2>
+      <input id="name" maxlength="50" required data-p="Your name">
+      <select id="service" required><option value="" data-t="Choose your service">Choose your service</option><option value="Maid" data-t="Maid">Maid</option><option value="Cook" data-t="Cook">Cook</option><option value="Plumber" data-t="Plumber">Plumber</option><option value="Electrician" data-t="Electrician">Electrician</option><option value="Carpenter" data-t="Carpenter">Carpenter</option><option value="Painter" data-t="Painter">Painter</option><option value="Driver" data-t="Driver">Driver</option><option value="Tutor" data-t="Tutor">Tutor</option><option value="Other" data-t="Other">Other</option></select>
+      <input id="where" maxlength="50" required data-p="Your area">
+      <input id="phone" type="tel" pattern="[6-9][0-9]{9}" maxlength="10" required data-p="10-digit mobile number">
+      <label class="agree"><input type="checkbox" required> <span data-t="consentP">p</span></label>
       <button class="main" data-t="Save my profile">Save my profile</button>
-      <button type="button" id="remove" data-t="Delete my profile">Delete my profile</button>
-      <button type="button" id="logout" data-t="Sign out">Sign out</button>
+      <p id="state"></p>
     </form>
-    <p id="msg"></p>
-  </div>
+    <div id="myratings"></div>
   </section>
+
+  <a class="sos" href="tel:112">🚨 <span data-t="Emergency: call 112">Emergency: call 112</span></a>
   <p><a href="privacy.html" data-t="Privacy Policy">Privacy Policy</a></p>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyAqe-a5EabxUw9QkP_7RNcdeH50SdDbOTE",
@@ -81,13 +98,16 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-const services = ["All", "Maid", "Cook", "Plumber", "Electrician", "Carpenter", "Painter", "Driver", "Tutor", "Other"];
 const ICON = {"All": "🔎", "Maid": "🧹", "Cook": "🍳", "Plumber": "🚰", "Electrician": "💡", "Carpenter": "🪚", "Painter": "🖌️", "Driver": "🚗", "Tutor": "📚", "Other": "➕"};
-let providers = [], chosen = "All";
-const HI = {"Local help in Delhi (test version)": "दिल्ली में आस-पास की मदद (परीक्षण संस्करण)", "How can we help?": "हम कैसे मदद करें?", "I need a service": "मुझे सेवा चाहिए", "I offer a service": "मैं सेवा देता/देती हूँ", "Change role": "भूमिका बदलें", "Search your area, e.g. Rohini": "अपना इलाका खोजें, जैसे Rohini", "All": "सभी", "Tutor": "ट्यूटर", "Other": "अन्य", "Loading...": "लोड हो रहा है...", "Call": "कॉल करें", "No providers found yet.": "अभी कोई सेवा देने वाला नहीं मिला।", "Offer your service": "अपनी सेवा जोड़ें", "Sign in with Google to register": "पंजीकरण के लिए Google से साइन इन करें", "Your name": "आपका नाम", "Choose your service": "अपनी सेवा चुनें", "Your area": "आपका इलाका", "10-digit mobile number": "10 अंकों का मोबाइल नंबर", "I agree that my name, service, area and mobile number will be visible to everyone.": "मैं सहमत हूँ कि मेरा नाम, सेवा, इलाका और मोबाइल नंबर सभी को दिखेगा।", "Save my profile": "प्रोफ़ाइल सेव करें", "Delete my profile": "प्रोफ़ाइल हटाएँ", "Sign out": "साइन आउट", "Privacy Policy": "गोपनीयता नीति", "Your profile is live.": "आपकी प्रोफ़ाइल दिख रही है।", "Waiting for approval.": "मंज़ूरी का इंतज़ार है।", "Saved. It will show after approval.": "सेव हो गया। मंज़ूरी के बाद दिखेगा।", "Deleted.": "हटा दिया गया।", "Delete your profile?": "क्या प्रोफ़ाइल हटानी है?", "Could not load": "लोड नहीं हो सका", "Sign-in failed": "साइन इन नहीं हो सका", "Could not load your profile": "आपकी प्रोफ़ाइल लोड नहीं हो सकी", "Could not save": "सेव नहीं हो सका", "Could not delete": "हटाया नहीं जा सका", "Maid": "कामवाली", "Cook": "रसोइया", "Plumber": "प्लंबर", "Electrician": "बिजली मिस्त्री", "Carpenter": "बढ़ई", "Painter": "पेंटर", "Driver": "ड्राइवर", "Welfare of all": "सबका कल्याण", "Listen": "सुनें"};
+const services = Object.keys(ICON);
+const FACES = { 3: "😊", 2: "😐", 1: "☹️" };
+const HI = {"Local help in Delhi (test version)": "दिल्ली में आस-पास की मदद (परीक्षण संस्करण)", "Welfare of all": "सबका कल्याण", "Call directly. No commission.": "सीधा कॉल, कोई कमीशन नहीं।", "How can we help?": "हम कैसे मदद करें?", "I need a service": "मुझे सेवा चाहिए", "I offer a service": "मैं सेवा देता/देती हूँ", "Change role": "भूमिका बदलें", "Sign in with Google": "Google से साइन इन करें", "Sign out": "साइन आउट", "Delete my data": "मेरा डेटा हटाएँ", "Your details": "आपकी जानकारी", "Your name": "आपका नाम", "Your area": "आपका इलाका", "10-digit mobile number": "10 अंकों का मोबाइल नंबर", "Save": "सेव करें", "Search your area, e.g. Rohini": "अपना इलाका खोजें, जैसे Rohini", "Offer your service": "अपनी सेवा जोड़ें", "Choose your service": "अपनी सेवा चुनें", "Save my profile": "प्रोफ़ाइल सेव करें", "Emergency: call 112": "आपात स्थिति: 112 पर कॉल करें", "Privacy Policy": "गोपनीयता नीति", "All": "सभी", "Maid": "कामवाली", "Cook": "रसोइया", "Plumber": "प्लंबर", "Electrician": "बिजली मिस्त्री", "Carpenter": "बढ़ई", "Painter": "पेंटर", "Driver": "ड्राइवर", "Tutor": "ट्यूटर", "Other": "अन्य", "Send request": "अनुरोध भेजें", "Listen": "सुनें", "Report": "शिकायत करें", "Call": "कॉल करें", "Cancel": "रद्द करें", "Accept": "स्वीकार करें", "Decline": "मना करें", "pending": "जवाब का इंतज़ार", "accepted": "स्वीकार हुआ", "declined": "मना किया गया", "My requests": "मेरे अनुरोध", "Requests for you": "आपके लिए अनुरोध", "Ratings": "रेटिंग", "Reply": "जवाब दें", "Write your reply": "अपना जवाब लिखें", "Phone checked": "फ़ोन जाँचा गया", "No providers found yet.": "अभी कोई सेवा देने वाला नहीं मिला।", "Your profile is live.": "आपकी प्रोफ़ाइल दिख रही है।", "Waiting for approval.": "मंज़ूरी का इंतज़ार है।", "Saved.": "सेव हो गया।", "Sent.": "अनुरोध भेज दिया।", "Reported.": "शिकायत दर्ज हो गई।", "Deleted.": "हटा दिया गया।", "Something went wrong": "कुछ गड़बड़ हुई", "First sign in.": "पहले साइन इन करें।", "First save your details.": "पहले अपनी जानकारी सेव करें।", "Report this person?": "क्या इनकी शिकायत करनी है?", "Delete all your data?": "क्या आपका सारा डेटा हटाना है?", "consentC": "मेरी उम्र 18 या ज़्यादा है। जिन्हें मैं अनुरोध भेजूँ, उन्हें मेरा नाम और इलाका दिखेगा। नंबर सिर्फ़ स्वीकार करने वाले को दिखेगा।", "consentP": "मेरी उम्र 18 या ज़्यादा है। मेरा नाम, सेवा और इलाका सबको दिखेगा। नंबर सिर्फ़ उन्हें दिखेगा जिनका अनुरोध मैं स्वीकार करूँ।"};
+const EN = {"consentC": "I am 18 or older. My name and area go to providers I request. My number is shown only to those who accept.", "consentP": "I am 18 or older. My name, service and area are public. My number is shown only to people whose request I accept."};
 let lang = "hi";
 try { lang = localStorage.getItem("lang") || "hi"; } catch (e) {}
-const t = k => lang === "hi" ? HI[k] || k : k;
+const t = k => (lang === "hi" ? HI[k] : EN[k]) || k;
+let providers = [], ratings = [], sent = [], got = [], contacts = {};
+let chosen = "All", user = null, me = null, myProfile = null, stops = [];
 
 // textContent keeps typed text from running as code
 function add(parent, tag, text, cls) {
@@ -97,8 +117,10 @@ function add(parent, tag, text, cls) {
   parent.appendChild(el);
   return el;
 }
-
-// reads words aloud with the phone's own voice, if it has one
+const button = (parent, label, fn, cls) => {
+  const b = add(parent, "button", label, cls);
+  b.type = "button"; b.onclick = fn; return b;
+};
 function speak(text) {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
@@ -106,106 +128,210 @@ function speak(text) {
   u.lang = lang === "hi" ? "hi-IN" : "en-IN";
   speechSynthesis.speak(u);
 }
+const say = (k, code) => { $("msg").textContent = k ? t(k) + (code ? ": " + code : "") : ""; };
+const fail = e => say("Something went wrong", e.code || e.message);
+async function run(fn, done) {
+  try { await fn(); if (done) say(done); } catch (e) { fail(e); }
+}
+
+// phone numbers live apart from the public list; the rules decide who may read them
+async function contact(id) {
+  if (!contacts[id]) {
+    const d = await getDoc(doc(db, "contacts", id));
+    if (d.exists()) contacts[id] = d.data();
+  }
+  return contacts[id];
+}
+function callButton(card, id) {
+  const slot = add(card, "span");
+  contact(id).then(c => { if (c) add(slot, "a", "📞 " + t("Call") + " " + c.phone, "call").href = "tel:+91" + c.phone; }).catch(fail);
+}
+
+const counts = id => [3, 2, 1].map(f => FACES[f] + " " + ratings.filter(r => r.provider === id && r.face === f).length).join("   ");
 
 function show() {
   $("chips").replaceChildren();
   services.forEach(s => {
-    const tile = add($("chips"), "button", t(s), s === chosen ? "on" : "");
+    const tile = button($("chips"), t(s), () => { chosen = s; speak(t(s)); show(); }, s === chosen ? "on" : "");
     tile.dataset.icon = ICON[s];
-    tile.onclick = () => { chosen = s; speak(t(s)); show(); };
   });
   const q = $("area").value.trim().toLowerCase();
-  const found = providers.filter(p =>
-    (chosen === "All" || p.service === chosen) && p.area.toLowerCase().includes(q));
+  const found = providers.filter(p => (chosen === "All" || p.service === chosen) && p.area.toLowerCase().includes(q));
   $("list").replaceChildren();
   found.forEach(p => {
     const card = add($("list"), "div", "", "card");
     add(card, "b", `${ICON[p.service] || "➕"} ${p.name}`);
     add(card, "p", `${t(p.service)} · ${p.area}`);
-    add(card, "a", "📞 " + t("Call"), "call").href = "tel:+91" + p.phone;
-    add(card, "button", "🔊 " + t("Listen")).onclick = () => speak(`${p.name}, ${t(p.service)}, ${p.area}`);
+    if (p.phoneChecked === true) add(card, "p", "✅ " + t("Phone checked"));
+    add(card, "p", counts(p.id));
+    ratings.filter(r => r.provider === p.id && r.reply).forEach(r => add(card, "p", `${FACES[r.face]} ↳ ${r.reply}`));
+    if (!sent.some(r => r.provider === p.id)) button(card, "🙏 " + t("Send request"), () => request(p), "main");
+    button(card, "🔊 " + t("Listen"), () => speak(`${p.name}, ${t(p.service)}, ${p.area}`));
+    button(card, "⚠️ " + t("Report"), () => report(p.id), "red");
   });
   if (!found.length) add($("list"), "p", t("No providers found yet."));
+
+  $("sent").replaceChildren();
+  if (sent.length) add($("sent"), "h2", t("My requests"));
+  sent.forEach(r => {
+    const card = add($("sent"), "div", "", "card");
+    add(card, "b", r.providerName);
+    add(card, "p", t(r.status));
+    if (r.status === "accepted") {
+      callButton(card, r.provider);
+      const p = add(card, "p");
+      [3, 2, 1].forEach(f => button(p, FACES[f], () => rate(r.provider, f), "face" + (ratings.some(x => x.id === r.id && x.face === f) ? " on" : "")));
+    }
+    button(card, t("Cancel"), () => run(() => deleteDoc(doc(db, "requests", r.id))), "red");
+  });
+
+  $("got").replaceChildren();
+  if (got.length) add($("got"), "h2", t("Requests for you"));
+  got.forEach(r => {
+    const card = add($("got"), "div", "", "card");
+    add(card, "b", r.consumerName);
+    add(card, "p", `${r.area} · ${t(r.status)}`);
+    button(card, "🔊 " + t("Listen"), () => speak(`${r.consumerName}, ${r.area}`));
+    const answer = status => run(() => updateDoc(doc(db, "requests", r.id), { status }));
+    if (r.status === "pending") button(card, "✅ " + t("Accept"), () => answer("accepted"), "main");
+    if (r.status !== "declined") button(card, "❌ " + t("Decline"), () => answer("declined"), "red");
+    if (r.status === "accepted") callButton(card, r.consumer);
+  });
+
+  $("myratings").replaceChildren();
+  if (user && myProfile) {
+    const card = add($("myratings"), "div", "", "card");
+    add(card, "b", t("Ratings"));
+    add(card, "p", counts(user.uid));
+    ratings.filter(r => r.provider === user.uid).forEach(r => {
+      add(card, "p", `${FACES[r.face]} ${r.reply || ""}`);
+      button(card, t("Reply"), () => {
+        const reply = (prompt(t("Write your reply"), r.reply || "") || "").trim().slice(0, 100);
+        if (reply) run(async () => { await updateDoc(doc(db, "ratings", r.id), { reply }); await load(); });
+      });
+    });
+  }
 }
 
 async function load() {
   try {
-    const snap = await getDocs(query(collection(db, "providers"), where("approved", "==", true)));
-    providers = snap.docs.map(d => d.data());
+    const [p, r] = await Promise.all([
+      getDocs(query(collection(db, "providers"), where("approved", "==", true))),
+      getDocs(collection(db, "ratings"))]);
+    providers = p.docs.map(d => ({ ...d.data(), id: d.id }));
+    ratings = r.docs.map(d => ({ ...d.data(), id: d.id }));
     show();
-  } catch (e) { $("list").textContent = t("Could not load") + ": " + e.code; }
+  } catch (e) { fail(e); }
 }
 
-let note = ["", ""];
-const say = (k, code) => { note = [k, code]; $("msg").textContent = (k ? t(k) : "") + (code ? ": " + code : ""); };
+async function request(p) {
+  if (!user) { say("First sign in."); speak(t("First sign in.")); $("account").scrollIntoView(); return; }
+  if (!me) { say("First save your details."); speak(t("First save your details.")); $("cform").scrollIntoView(); return; }
+  await run(() => setDoc(doc(db, "requests", user.uid + "_" + p.id), {
+    consumer: user.uid, provider: p.id, consumerName: me.name, area: me.area, providerName: p.name, status: "pending"
+  }), "Sent.");
+}
+const rate = (provider, face) => run(async () => {
+  const old = ratings.find(r => r.id === user.uid + "_" + provider);
+  const ref = doc(db, "ratings", user.uid + "_" + provider);
+  if (old) await updateDoc(ref, { face }); else await setDoc(ref, { consumer: user.uid, provider, face });
+  await load();
+}, "Saved.");
+function report(provider) {
+  if (!user) { say("First sign in."); $("account").scrollIntoView(); return; }
+  if (confirm(t("Report this person?")))
+    run(() => addDoc(collection(db, "reports"), { reporter: user.uid, provider, at: Date.now() }), "Reported.");
+}
 
-$("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
-  .catch(e => say("Sign-in failed", e.code));
+$("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(fail);
 $("logout").onclick = () => signOut(auth);
 
-onAuthStateChanged(auth, async user => {
-  $("login").hidden = !!user;
-  $("form").hidden = !user;
-  $("form").reset();
-  say("");
-  if (!user) return;
+onAuthStateChanged(auth, async u => {
+  stops.forEach(stop => stop()); stops = [];
+  user = u; me = null; myProfile = null; sent = []; got = []; contacts = {};
+  $("form").reset(); $("cform").reset(); $("state").textContent = ""; say("");
+  $("login").hidden = !!u; $("logout").hidden = $("wipe").hidden = $("form").hidden = $("cform").hidden = !u;
+  show();
+  if (!u) return;
+  const watch = (field, set) => stops.push(onSnapshot(query(collection(db, "requests"), where(field, "==", u.uid)),
+    snap => { contacts = {}; set(snap.docs.map(d => ({ ...d.data(), id: d.id }))); show(); }, fail));
+  watch("consumer", list => sent = list);
+  watch("provider", list => got = list);
   try {
-    const mine = await getDoc(doc(db, "providers", user.uid));
-    if (mine.exists()) {
-      const p = mine.data();
-      $("name").value = p.name; $("service").value = p.service;
-      $("where").value = p.area; $("phone").value = p.phone;
-      say(p.approved ? "Your profile is live." : "Waiting for approval.");
+    const [c, p] = await Promise.all([getDoc(doc(db, "contacts", u.uid)), getDoc(doc(db, "providers", u.uid))]);
+    if (c.exists()) {
+      const d = c.data();
+      $("cname").value = d.name; $("cphone").value = $("phone").value = d.phone; $("carea").value = d.area;
+      me = d;
     }
-  } catch (e) { say("Could not load your profile", e.code); }
+    if (p.exists()) {
+      myProfile = p.data();
+      $("name").value = myProfile.name; $("service").value = myProfile.service; $("where").value = myProfile.area;
+    }
+    showState(); show();
+  } catch (e) { fail(e); }
 });
 
-$("form").onsubmit = async e => {
-  e.preventDefault();
-  try {
-    await setDoc(doc(db, "providers", auth.currentUser.uid), {
-      name: $("name").value.trim(), service: $("service").value,
-      area: $("where").value.trim(), phone: $("phone").value, approved: false
-    });
-    say("Saved. It will show after approval."); load();
-  } catch (err) { say("Could not save", err.code); }
-};
+function showState() {
+  $("state").textContent = myProfile ? t(myProfile.approved ? "Your profile is live." : "Waiting for approval.") : "";
+}
 
-$("remove").onclick = async () => {
-  if (!confirm(t("Delete your profile?"))) return;
-  try {
-    await deleteDoc(doc(db, "providers", auth.currentUser.uid));
-    $("form").reset(); say("Deleted."); load();
-  } catch (err) { say("Could not delete", err.code); }
+$("cform").onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    const d = { name: $("cname").value.trim(), area: $("carea").value.trim(), phone: $("cphone").value };
+    await setDoc(doc(db, "contacts", user.uid), d);
+    me = d; $("phone").value = d.phone;
+  }, "Saved.");
+};
+$("form").onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    const d = { name: $("name").value.trim(), area: $("where").value.trim(), phone: $("phone").value };
+    await setDoc(doc(db, "contacts", user.uid), d);
+    const profile = { name: d.name, service: $("service").value, area: d.area, approved: false };
+    await setDoc(doc(db, "providers", user.uid), profile);
+    me = d; myProfile = profile;
+    $("cname").value = d.name; $("carea").value = d.area; $("cphone").value = d.phone;
+    showState(); await load();
+  }, "Saved.");
+};
+$("wipe").onclick = () => {
+  if (!confirm(t("Delete all your data?"))) return;
+  run(async () => {
+    for (const r of [...sent, ...got]) await deleteDoc(doc(db, "requests", r.id));
+    for (const r of ratings.filter(r => r.consumer === user.uid)) await deleteDoc(doc(db, "ratings", r.id));
+    await deleteDoc(doc(db, "providers", user.uid));
+    await deleteDoc(doc(db, "contacts", user.uid));
+    me = myProfile = null; contacts = {};
+    $("form").reset(); $("cform").reset(); showState(); await load();
+  }, "Deleted.");
 };
 
 $("area").oninput = show;
-
 function translate() {
   document.documentElement.lang = lang;
   $("lang").textContent = lang === "hi" ? "English" : "हिंदी";
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
-  [["area", "Search your area, e.g. Rohini"], ["name", "Your name"], ["where", "Your area"], ["phone", "10-digit mobile number"]]
-    .forEach(([id, k]) => $(id).placeholder = t(k));
-  say(...note);
-  show();
+  document.querySelectorAll("[data-p]").forEach(el => el.placeholder = t(el.dataset.p));
+  showState(); say(""); show();
 }
 $("lang").onclick = () => {
   lang = lang === "hi" ? "en" : "hi";
   try { localStorage.setItem("lang", lang); } catch (e) {}
   translate();
 };
-translate();
 
 // The part after # in the link picks the screen, so Back also works
 function route() {
   const v = ["consumer", "provider"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   ["home", "consumer", "provider"].forEach(id => $(id).hidden = id !== v);
-  $("back").hidden = v === "home";
-  if (v === "consumer") load();
+  $("back").hidden = $("account").hidden = v === "home";
+  if (v !== "home") load();
 }
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { speak(b.textContent); location.hash = b.dataset.go; });
 window.onhashchange = route;
+translate();
 route();
 </script>
 </body>
