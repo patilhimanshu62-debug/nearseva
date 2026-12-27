@@ -18,14 +18,27 @@
   .card p{margin:4px 0 10px}
   label.agree{display:flex;gap:8px;margin-bottom:12px}
   label.agree input{width:auto;margin:0}
+  [hidden]{display:none!important}
+  .big{display:block;width:100%;padding:22px;font-size:18px;margin-bottom:12px}
 </style>
 </head>
 <body>
 <header><h1>NearSeva</h1><div>Local help in Delhi (test version)</div></header>
 <main>
+  <section id="home">
+    <h2>How can we help?</h2>
+    <button class="big main" data-go="consumer">I need a service</button>
+    <button class="big" data-go="provider">I offer a service</button>
+  </section>
+  <p><button id="back" data-go="home" hidden>&larr; Change role</button></p>
+
+  <section id="consumer" hidden>
   <input id="area" placeholder="Search your area, e.g. Rohini">
   <div class="chips" id="chips"></div>
   <div id="list">Loading...</div>
+  </section>
+
+  <section id="provider" hidden>
 
   <div class="card">
     <h2>Offer your service</h2>
@@ -45,6 +58,8 @@
     </form>
     <p id="msg"></p>
   </div>
+  </section>
+  <p><a href="privacy.html">Privacy Policy</a></p>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -143,7 +158,17 @@ $("remove").onclick = async () => {
 };
 
 $("area").oninput = show;
-load();
+
+// The part after # in the link picks the screen, so Back also works
+function route() {
+  const v = ["consumer", "provider"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  ["home", "consumer", "provider"].forEach(id => $(id).hidden = id !== v);
+  $("back").hidden = v === "home";
+  if (v === "consumer") load();
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => location.hash = b.dataset.go);
+window.onhashchange = route;
+route();
 </script>
 </body>
 </html>
